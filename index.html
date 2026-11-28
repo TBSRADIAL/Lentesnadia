@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos/styles.css?v=3">
+<link rel="stylesheet" href="estilos/styles.css?v=4">
 
 <!-- Datos estructurados para Google -->
 <script type="application/ld+json">
@@ -147,15 +147,16 @@
     <div class="hw-foto"><img src="img/halloween/banner.webp" alt="Modelo con lentes de contacto de Halloween White Out de esclera completa" width="809" height="726" loading="lazy"></div>
     <div class="hw-intro">
       <img class="hw-logo" src="img/halloween/logo-nadia-crazy.webp" alt="Nadia Crazy · Halloween Edition" width="300" height="108" loading="lazy">
-      <div class="eyebrow hw-eyebrow">Edición especial</div>
+      <div class="eyebrow hw-eyebrow">Nadia Crazy Edition</div>
       <h2>Halloween<br><em>Edition</em></h2>
-      <p>Diseños de efectos especiales para transformar tu mirada: ojos de gato, esclera completa, vampiros, zombies y más. Hechos en Corea.</p>
+      <p class="hw-cita">“17 años perfeccionando la mirada. Hoy decidimos llevarla al límite.”</p>
+      <p>Colores intensos y diseños atrevidos que desafían lo establecido: ojos de gato, esclera completa, vampiros, zombies y más. Una colección para quienes no buscan pasar desapercibidos. Hecha en Corea.</p>
       <div class="hw-datos">
         <div><strong>104</strong><span>Diseños</span></div>
         <div><strong>22 mm</strong><span>Esclera completa</span></div>
         <div><strong>15 mm</strong><span>Iris grande</span></div>
       </div>
-      <a href="#catalogo" class="btn btn--rojo">Ver catálogo interactivo</a>
+      <button type="button" class="btn btn--rojo" data-pagina="1">Ver catálogo completo</button>
     </div>
   </div>
 
@@ -171,16 +172,25 @@
 
   <div class="contenedor hw-catalogo" id="catalogo">
     <div class="eyebrow hw-eyebrow">Catálogo completo</div>
-    <h3 class="titulo-seccion">Catálogo interactivo</h3>
-    <p>Hojea el catálogo con fotos de cada modelo en vista frontal y lateral.</p>
-    <div class="hw-iframe" id="hwLibro">
-      <button type="button" class="hw-libro-btn" id="hwLibroBtn" aria-label="Abrir el catálogo interactivo Halloween Edition">
-        <img src="img/halloween/banner.webp" alt="" width="809" height="726" loading="lazy" decoding="async">
+    <h3 class="titulo-seccion">Catálogo Nadia Crazy</h3>
+    <p>Cada modelo en fotografía real, con vista frontal y lateral del lente.</p>
+    <div class="hw-iframe">
+      <button type="button" class="hw-libro-btn" data-pagina="1" aria-label="Abrir el catálogo Nadia Crazy Halloween Edition">
+        <img src="img/halloween/catalogo/pagina-01.webp" alt="" width="1000" height="1294" loading="lazy" decoding="async">
         <span class="btn btn--rojo">Abrir catálogo</span>
       </button>
     </div>
   </div>
 </section>
+
+<!-- VISOR DEL CATALOGO -->
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Catálogo Nadia Crazy" hidden>
+  <button type="button" class="visor-cerrar" id="visorCerrar" aria-label="Cerrar">×</button>
+  <button type="button" class="visor-nav visor-prev" id="visorPrev" aria-label="Página anterior">‹</button>
+  <figure class="visor-hoja"><img id="visorImg" src="" alt=""></figure>
+  <button type="button" class="visor-nav visor-next" id="visorNext" aria-label="Página siguiente">›</button>
+  <div class="visor-pie" id="visorPie"></div>
+</div>
 
 <!-- 5. TIPOS DE LENTE -->
 <section class="categorias" id="tipos">
@@ -317,7 +327,9 @@ function hwGrupo(n){
   return {id:'17mm',info:'17 mm'};
 }
 const hwFiltros=[['todos','Todos'],['fantasia','Fantasía'],['iris','Iris grande'],['natural','Iris natural'],['esclera','Esclera 22 mm'],['17mm','17 mm']];
-const hwLentes=hwNombres.map((nombre,i)=>({codigo:'F'+(i+1),nombre,...hwGrupo(i+1)}));
+const hwLentes=hwNombres.map((nombre,i)=>({n:i+1,codigo:'F'+(i+1),nombre,...hwGrupo(i+1)}));
+// Página del catálogo donde aparece cada modelo (2 modelos por página, F1 en la página 3)
+const hwPagina=n=>Math.floor((n+5)/2);
 const hwGrid=document.getElementById('hwGrid'),hwMas=document.getElementById('hwMas'),hwConteo=document.getElementById('hwConteo');
 const HW_PASO=window.innerWidth<768?12:24;let hwFiltro='todos',hwVisibles=HW_PASO;
 
@@ -333,19 +345,48 @@ hwMas.onclick=()=>{hwVisibles+=HW_PASO;hwPintar()};
 function hwPintar(){
   const lista=hwLentes.filter(l=>hwFiltro==='todos'||l.id===hwFiltro);
   hwGrid.innerHTML=lista.slice(0,hwVisibles).map(l=>`
-    <figure class="hw-lente">
+    <figure class="hw-lente" data-pagina="${hwPagina(l.n)}" tabindex="0" role="button" aria-label="Ver ${l.nombre} en modelo">
       <div class="hw-img"><img src="img/halloween/${l.codigo}.webp" alt="Lente de contacto de Halloween ${l.nombre} (${l.codigo})" width="320" height="320" loading="lazy" decoding="async"></div>
-      <figcaption><span class="hw-codigo">${l.codigo}</span><span class="hw-nombre">${l.nombre}</span>${l.info?`<span class="hw-info">${l.info}</span>`:''}</figcaption>
+      <figcaption><span class="hw-codigo">${l.codigo}</span><span class="hw-nombre">${l.nombre}</span>${l.info?`<span class="hw-info">${l.info}</span>`:''}<span class="hw-ver">Ver en modelo</span></figcaption>
     </figure>`).join('');
   hwConteo.textContent=`${Math.min(hwVisibles,lista.length)} de ${lista.length} modelos`;
   hwMas.parentElement.style.display=lista.length>hwVisibles?'':'none';
 }
 hwPintar();
 
-/* ---------- Catálogo: carga el visor solo cuando lo piden ---------- */
-document.getElementById('hwLibroBtn').onclick=()=>{
-  document.getElementById('hwLibro').innerHTML='<iframe src="https://simplebooklet.com/embed.php?wpKey=xqGFIGLyfODVxZFVClnPXJ&source=embed" allowfullscreen width="100%" height="650" style="border:0;overflow:hidden;width:1px;min-width:100%;max-width:1012px" scrolling="no" title="Catálogo Halloween Edition"></iframe>';
-};
+/* ---------- Visor del catálogo (55 páginas en img/halloween/catalogo) ---------- */
+const VISOR_TOTAL=55;
+const visor=document.getElementById('visor'),visorImg=document.getElementById('visorImg'),visorPie=document.getElementById('visorPie');
+let visorPag=1,visorOrigen=null;
+const rutaPag=n=>`img/halloween/catalogo/pagina-${String(n).padStart(2,'0')}.webp`;
+function visorIr(n){
+  visorPag=Math.min(Math.max(n,1),VISOR_TOTAL);
+  visorImg.src=rutaPag(visorPag);
+  visorImg.alt=`Catálogo Nadia Crazy, página ${visorPag}`;
+  visorPie.textContent=`Página ${visorPag} de ${VISOR_TOTAL}`;
+  [visorPag-1,visorPag+1].forEach(k=>{if(k>=1&&k<=VISOR_TOTAL){const im=new Image();im.src=rutaPag(k);}});
+}
+function visorAbrir(n,origen){visorOrigen=origen||null;visor.hidden=false;document.body.style.overflow='hidden';visorIr(n);document.getElementById('visorCerrar').focus();}
+function visorCerrar(){visor.hidden=true;document.body.style.overflow='';if(visorOrigen)visorOrigen.focus();}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pagina]');
+  if(b&&!visor.contains(b)){visorAbrir(+b.dataset.pagina,b);}
+});
+document.addEventListener('keydown',e=>{
+  const b=e.target.closest&&e.target.closest('.hw-lente[data-pagina]');
+  if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();visorAbrir(+b.dataset.pagina,b);return;}
+  if(visor.hidden)return;
+  if(e.key==='Escape')visorCerrar();
+  if(e.key==='ArrowRight')visorIr(visorPag+1);
+  if(e.key==='ArrowLeft')visorIr(visorPag-1);
+});
+document.getElementById('visorCerrar').onclick=visorCerrar;
+document.getElementById('visorPrev').onclick=()=>visorIr(visorPag-1);
+document.getElementById('visorNext').onclick=()=>visorIr(visorPag+1);
+visor.addEventListener('click',e=>{if(e.target===visor)visorCerrar();});
+let toqueX=null;
+visor.addEventListener('touchstart',e=>{toqueX=e.touches[0].clientX},{passive:true});
+visor.addEventListener('touchend',e=>{if(toqueX===null)return;const d=e.changedTouches[0].clientX-toqueX;if(Math.abs(d)>50)visorIr(visorPag+(d<0?1:-1));toqueX=null;});
 </script>
 </body>
 </html>
